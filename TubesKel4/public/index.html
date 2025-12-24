@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Attack Prediction - CSV Upload</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-heart-pulse me-2"></i>
+                Heart Attack Prediction
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="bi bi-house-door me-1"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="bi bi-file-earmark-medical me-1"></i> Dataset</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="bi bi-graph-up me-1"></i> Analysis</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"><i class="bi bi-info-circle me-1"></i> About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row mb-4">
+            <div class="col-lg-10 mx-auto text-center">
+                <h1 class="display-5 fw-bold text-danger mb-3">
+                    <i class="bi bi-heart-pulse me-3"></i>Heart Attack Prediction Model
+                </h1>
+                <p class="lead text-muted">Upload your medical dataset for heart attack prediction using machine learning algorithms</p>
+                
+                <!-- Dataset Info Alert -->
+                <div class="alert alert-info text-start mt-4">
+                    <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Dataset Requirements</h6>
+                    <p class="mb-2">Your CSV file should contain the following 9 columns:</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled small">
+                                <li><strong>Age:</strong> Patient's age</li>
+                                <li><strong>Gender:</strong> 1 for Male, 0 for Female</li>
+                                <li><strong>Heart Rate:</strong> Beats per minute</li>
+                                <li><strong>Systolic Blood Pressure:</strong> mmHg</li>
+                                <li><strong>Diastolic Blood Pressure:</strong> mmHg</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled small">
+                                <li><strong>Blood Sugar:</strong> Glucose level</li>
+                                <li><strong>CK-MB:</strong> Cardiac enzyme level</li>
+                                <li><strong>Troponin:</strong> Heart muscle injury biomarker</li>
+                                <li><strong>Result:</strong> negative/positive for heart attack</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm border-0 rounded-3 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-cloud-arrow-up me-2 text-danger"></i>Upload Medical Dataset
+                        </h5>
+                        
+                        <form action="process_heart_attack.php" method="post" enctype="multipart/form-data" id="uploadForm">
+                            <div class="mb-4 text-center">
+                                <div class="p-5 border-2 border-dashed rounded-3 bg-light border-danger" id="drop-area">
+                                    <input type="file" class="d-none" id="fileInput" name="csvFile" accept=".csv">
+                                    <label for="fileInput" class="mb-3 d-block">
+                                        <div class="text-center">
+                                            <i class="bi bi-file-earmark-medical text-danger" style="font-size: 3rem;"></i>
+                                            <h5 class="mt-3">Drag & drop your medical CSV file here</h5>
+                                            <p class="text-muted">or</p>
+                                            <button type="button" class="btn btn-danger px-4" onclick="document.getElementById('fileInput').click()">
+                                                <i class="bi bi-upload me-2"></i>Browse Files
+                                            </button>
+                                        </div>
+                                    </label>
+                                    <p class="text-muted small mb-0">Supported format: CSV with 9 columns (max 10MB)</p>
+                                </div>
+                            </div>
+
+                            <div id="fileDetails" class="mb-4 d-none">
+                                <div class="alert alert-success d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill me-2"></i>
+                                    <div>
+                                        File selected: <span id="fileName">filename.csv</span>
+                                        <button type="button" class="btn btn-sm btn-outline-danger ms-3" id="removeFile">
+                                            <i class="bi bi-x"></i> Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="delimiter" class="form-label">CSV Delimiter</label>
+                                    <select class="form-select" id="delimiter" name="delimiter">
+                                        <option value=";" selected>Semicolon (;)</option>
+                                        <option value=",">Comma (,)</option>
+                                        <option value="\t">Tab</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="encoding" class="form-label">File Encoding</label>
+                                    <select class="form-select" id="encoding" name="encoding">
+                                        <option value="UTF-8" selected>UTF-8</option>
+                                        <option value="ISO-8859-1">ISO-8859-1</option>
+                                        <option value="windows-1252">Windows-1252</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-danger btn-lg" id="uploadBtn" disabled>
+                                    <i class="bi bi-arrow-right-circle me-2"></i>Upload and Analyze Dataset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Data Preview Card -->
+                <div class="card shadow-sm border-0 rounded-3 mb-4 d-none" id="previewCard">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-table me-2 text-danger"></i>Medical Data Preview
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="dataTable">
+                                <thead class="table-light">
+                                    <tr id="tableHeader">
+                                        <!-- Headers will be inserted here -->
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody">
+                                    <!-- Data rows will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-danger me-2">Patients: <span id="rowCount">0</span></span>
+                                <span class="badge bg-secondary">Features: <span id="colCount">0</span></span>
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger" id="showMoreBtn">
+                                <i class="bi bi-eye me-1"></i>Show More Rows
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Expected Results Preview Card -->
+                <div class="card shadow-sm border-0 rounded-3 mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-graph-up me-2 text-success"></i>Expected Analysis Results
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <i class="bi bi-bullseye text-primary" style="font-size: 2rem;"></i>
+                                    <h6 class="mt-2">Model Accuracy</h6>
+                                    <p class="text-muted small">Percentage of correct predictions</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <i class="bi bi-grid-3x3 text-warning" style="font-size: 2rem;"></i>
+                                    <h6 class="mt-2">Confusion Matrix</h6>
+                                    <p class="text-muted small">True vs predicted classifications</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="bi bi-heart-pulse me-2"></i>Heart Attack Prediction Tool</h5>
+                    <p class="text-muted">Advanced machine learning tool for predicting heart attack risk based on medical indicators.</p>
+                </div>
+                <div class="col-md-3">
+                    <h5>Medical Features</h5>
+                    <ul class="list-unstyled text-muted small">
+                        <li>Age & Gender Analysis</li>
+                        <li>Cardiovascular Metrics</li>
+                        <li>Blood Pressure Monitoring</li>
+                        <li>Cardiac Enzyme Testing</li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>ML Algorithms</h5>
+                    <ul class="list-unstyled text-muted small">
+                        <li>Decision Tree</li>
+                        <li>K-Nearest Neighbors</li>
+                        <li>Support Vector Machine</li>
+                        <li>Random Forest</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-3">
+            <div class="text-center text-muted">
+                <small>&copy; 2023 Heart Attack Prediction Tool. For educational and research purposes.</small>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const dropArea = document.getElementById('drop-area');
+            const fileDetails = document.getElementById('fileDetails');
+            const fileName = document.getElementById('fileName');
+            const removeFile = document.getElementById('removeFile');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const previewCard = document.getElementById('previewCard');
+            const testSizeRange = document.getElementById('testSizeRange');
+            const testSize = document.getElementById('testSize');
+            
+            // Sync range and number inputs
+            testSizeRange.addEventListener('input', function() {
+                testSize.value = this.value;
+            });
+            
+            testSize.addEventListener('input', function() {
+                testSizeRange.value = this.value;
+            });
+            
+            // File input change handler
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+            
+            // Remove file button
+            removeFile.addEventListener('click', function() {
+                fileInput.value = '';
+                fileDetails.classList.add('d-none');
+                uploadBtn.disabled = true;
+                previewCard.classList.add('d-none');
+            });
+            
+            // Drag and drop handlers
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('border-success');
+                dropArea.classList.remove('border-danger');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('border-success');
+                dropArea.classList.add('border-danger');
+            }
+            
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+            
+            function handleFiles(files) {
+                if (files.length > 0) {
+                    const file = files[0];
+                    
+                    // Check if file is CSV
+                    if (file.type !== 'text/csv' && !file.name.endsWith('.csv')) {
+                        alert('Please upload a CSV file with medical data.');
+                        return;
+                    }
+                    
+                    // Check file size (max 10MB)
+                    if (file.size > 10 * 1024 * 1024) {
+                        alert('File size exceeds 10MB limit.');
+                        return;
+                    }
+                    
+                    fileName.textContent = file.name;
+                    fileDetails.classList.remove('d-none');
+                    uploadBtn.disabled = false;
+                    
+                    // Simulate file preview with heart attack dataset
+                    setTimeout(() => {
+                        simulateHeartAttackDataPreview();
+                    }, 500);
+                }
+            }
+            
+            function simulateHeartAttackDataPreview() {
+                // Sample heart attack prediction dataset
+                const headers = ['Age', 'Gender', 'Heart Rate', 'Systolic BP', 'Diastolic BP', 'Blood Sugar', 'CK-MB', 'Troponin', 'Result'];
+                const sampleData = [
+                    [63, 1, 145, 130, 80, 233, 150, 0.1, 'negative'],
+                    [67, 1, 160, 140, 90, 286, 108, 0.3, 'positive'],
+                    [37, 1, 130, 120, 75, 250, 187, 0.0, 'negative'],
+                    [41, 0, 130, 110, 70, 204, 172, 0.0, 'negative'],
+                    [56, 1, 120, 135, 85, 236, 178, 0.2, 'positive'],
+                    [62, 0, 140, 150, 95, 294, 162, 0.4, 'positive'],
+                    [57, 1, 128, 125, 78, 208, 95, 0.0, 'negative']
+                ];
+                
+                // Populate table header
+                const tableHeader = document.getElementById('tableHeader');
+                tableHeader.innerHTML = '';
+                headers.forEach(header => {
+                    const th = document.createElement('th');
+                    th.textContent = header;
+                    th.className = 'text-nowrap';
+                    tableHeader.appendChild(th);
+                });
+                
+                // Populate table body
+                const tableBody = document.getElementById('tableBody');
+                tableBody.innerHTML = '';
+                sampleData.forEach(row => {
+                    const tr = document.createElement('tr');
+                    row.forEach((cell, index) => {
+                        const td = document.createElement('td');
+                        if (index === 1) { // Gender column
+                            td.innerHTML = cell === 1 ? '<span class="badge bg-primary">Male</span>' : '<span class="badge bg-info">Female</span>';
+                        } else if (index === 8) { // Result column
+                            td.innerHTML = cell === 'positive' ? 
+                                '<span class="badge bg-danger">Positive</span>' : 
+                                '<span class="badge bg-success">Negative</span>';
+                        } else {
+                            td.textContent = cell;
+                        }
+                        tr.appendChild(td);
+                    });
+                    tableBody.appendChild(tr);
+                });
+                
+                // Update stats
+                document.getElementById('rowCount').textContent = sampleData.length.toString();
+                document.getElementById('colCount').textContent = headers.length.toString();
+                
+                // Show preview card
+                previewCard.classList.remove('d-none');
+                
+                // Scroll to preview
+                previewCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    </script>
+</body>
+</html>
